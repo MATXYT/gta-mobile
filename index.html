@@ -1028,6 +1028,27 @@
 .minimap-wrap{width:clamp(100px,min(20vw,30vh),136px)!important;height:clamp(100px,min(20vw,30vh),136px)!important;border-width:2px!important}
 .mission-pill{max-width:min(170px,34vw)!important;padding:5px 8px!important}
 #joystick-zone{z-index:35!important}
+#joystick-zone{width:calc(122px * var(--joy-k,1))!important;height:calc(122px * var(--joy-k,1))!important}
+#joystick-knob{width:calc(48px * var(--joy-k,1))!important;height:calc(48px * var(--joy-k,1))!important}
+.minimap-wrap{width:calc(clamp(100px,min(20vw,30vh),136px) * var(--mm-k,1))!important;height:calc(clamp(100px,min(20vw,30vh),136px) * var(--mm-k,1))!important}
+.action-pad{transform:scale(var(--btn-k,1));transform-origin:100% 100%}
+body.swap #joystick-zone{left:auto!important;right:18px}
+body.swap .action-pad{right:auto!important;left:16px;transform-origin:0 100%}
+body.editing #joystick-zone,body.editing .act-btn{touch-action:none!important;outline:2px dashed #facc15;outline-offset:3px}
+body.editing #btn-alt-down{display:flex!important}
+#settings{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,.6);pointer-events:auto}
+#settings.on{display:flex}
+.st-card{width:min(92vw,520px);max-height:88vh;overflow:auto;padding:14px 16px;border-radius:20px;background:rgba(10,15,30,.94);border:1px solid rgba(56,189,248,.5);box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.st-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;letter-spacing:.14em;font-size:13px;color:#facc15}
+.st-head button,.st-row button,#st-done{border:1px solid rgba(255,255,255,.25);background:rgba(30,41,59,.9);color:#e2e8f0;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:800}
+.st-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+@media (max-width:560px){.st-grid{grid-template-columns:1fr}}
+.st-grid label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#e2e8f0}
+.st-grid label span{color:#38bdf8;font-weight:900;float:right}
+.st-grid input[type=range]{width:100%;accent-color:#38bdf8}
+.st-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#st-msg{margin-top:8px;font-size:11px;color:#fbbf24;min-height:14px}
+#st-editbar{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:96;display:none;align-items:center;gap:12px;padding:8px 14px;border-radius:999px;background:rgba(10,15,30,.92);border:1px solid #facc15;font-size:12px;font-weight:800;pointer-events:auto}
 </style>
 </head>
 <body>
@@ -1092,6 +1113,7 @@
             <div class="top-bar-actions">
                 <button id="btn-music-menu" class="chip-btn interactive music-on" type="button">🎵 Música ON</button>
                 <button id="btn-fullscreen-menu" class="chip-btn interactive" type="button">⛶ Pantalla Completa</button>
+                <button id="btn-settings-menu" class="chip-btn interactive" type="button">⚙ Ajustes</button>
             </div>
         </div>
 
@@ -1191,6 +1213,7 @@
                     <button id="btn-music-hud" class="chip-btn interactive music-on" type="button">🎵 Música ON</button>
                     <button id="btn-menu" class="chip-btn interactive" type="button">☰ Sala</button>
                     <button id="btn-fullscreen-hud" class="chip-btn interactive" type="button">⛶</button>
+                    <button id="btn-settings-hud" class="chip-btn interactive" type="button">⚙</button>
                 </div>
 
                 <div class="stats-card">
@@ -1237,6 +1260,22 @@
     <div id="prologue"><button id="prologue-skip" type="button">Saltar ⏭</button><div id="prologue-title">VICE PLANET · 1986</div><div id="prologue-text"></div><div id="prologue-hint">Toca para continuar</div></div>
     <div id="fullmap"><canvas id="fullmap-canvas" width="880" height="568"></canvas><div id="fullmap-hint">MAPA · toca para cerrar</div></div>
     <div id="zone-label"></div>
+    <div id="settings"><div class="st-card">
+        <div class="st-head"><b>⚙ AJUSTES</b><button id="st-close" type="button">✕</button></div>
+        <div class="st-grid">
+            <label>Sensibilidad de cámara <span id="v-cam"></span><input id="r-cam" type="range" min="40" max="250" step="5"></label>
+            <label>Tamaño del joystick <span id="v-joy"></span><input id="r-joy" type="range" min="70" max="160" step="5"></label>
+            <label>Tamaño del minimapa <span id="v-mm"></span><input id="r-mm" type="range" min="70" max="170" step="5"></label>
+            <label>Tamaño de los botones <span id="v-btn"></span><input id="r-btn" type="range" min="70" max="160" step="5"></label>
+        </div>
+        <div class="st-row">
+            <button id="st-swap" type="button">⇄ Invertir lados</button>
+            <button id="st-edit" type="button">✋ Mover botones</button>
+            <button id="st-reset" type="button">↺ Restablecer</button>
+        </div>
+        <div id="st-msg"></div>
+    </div></div>
+    <div id="st-editbar"><span>Arrastra el joystick y los botones</span><button id="st-done" type="button">Listo</button></div>
     <div id="dlg"><div id="dlg-face">🕶️</div><div id="dlg-body"><div id="dlg-name"></div><div id="dlg-text"></div></div><button id="dlg-skip" type="button">⏭</button></div>
     <div id="mbanner"></div>
     <div id="chapter"><div id="chapter-n"></div><div id="chapter-t"></div></div>
@@ -7047,6 +7086,84 @@
                 }
             }
 
+            // ===== AJUSTES DE INTERFAZ =====
+            const UI_CFG = { cam: 1, joy: 1, mm: 1, btn: 1, swap: false, off: {} };
+            const UI_DRAG = ['joystick-zone', 'btn-fire', 'btn-jump', 'btn-enter', 'btn-alt-down'];
+            function cfgSave() { try { localStorage.setItem('solmarCfg', JSON.stringify(UI_CFG)); } catch (e) {} }
+            function cfgLoad() {
+                try {
+                    const s = JSON.parse(localStorage.getItem('solmarCfg') || 'null');
+                    if (s) Object.keys(UI_CFG).forEach(function(k) { if (s[k] !== undefined) UI_CFG[k] = s[k]; });
+                } catch (e) {}
+            }
+            function cfgApply() {
+                const r = document.documentElement.style;
+                r.setProperty('--joy-k', UI_CFG.joy); r.setProperty('--mm-k', UI_CFG.mm); r.setProperty('--btn-k', UI_CFG.btn);
+                document.body.classList.toggle('swap', !!UI_CFG.swap);
+                UI_DRAG.forEach(function(id) {
+                    const el = document.getElementById(id), o = UI_CFG.off[id];
+                    if (!el) return;
+                    const k = id === 'joystick-zone' ? 1 : UI_CFG.btn;
+                    el.style.translate = o ? (o.x / k) + 'px ' + (o.y / k) + 'px' : '';
+                });
+                [['cam', 'r-cam'], ['joy', 'r-joy'], ['mm', 'r-mm'], ['btn', 'r-btn']].forEach(function(p) {
+                    const inp = document.getElementById(p[1]);
+                    inp.value = Math.round(UI_CFG[p[0]] * 100);
+                    document.getElementById('v-' + p[0]).textContent = Math.round(UI_CFG[p[0]] * 100) + '%';
+                });
+            }
+            [['cam', 'r-cam'], ['joy', 'r-joy'], ['mm', 'r-mm'], ['btn', 'r-btn']].forEach(function(p) {
+                document.getElementById(p[1]).addEventListener('input', function(e) {
+                    UI_CFG[p[0]] = parseInt(e.target.value, 10) / 100;
+                    cfgApply(); cfgSave();
+                });
+            });
+            const settingsEl = document.getElementById('settings');
+            function openSettings() { document.getElementById('st-msg').textContent = ''; settingsEl.classList.add('on'); }
+            ['btn-settings-hud', 'btn-settings-menu'].forEach(function(id) { document.getElementById(id).addEventListener('click', openSettings); });
+            document.getElementById('st-close').addEventListener('click', function() { settingsEl.classList.remove('on'); });
+            settingsEl.addEventListener('click', function(e) { if (e.target === settingsEl) settingsEl.classList.remove('on'); });
+            document.getElementById('st-swap').addEventListener('click', function() { UI_CFG.swap = !UI_CFG.swap; UI_CFG.off = {}; cfgApply(); cfgSave(); });
+            document.getElementById('st-reset').addEventListener('click', function() {
+                UI_CFG.cam = 1; UI_CFG.joy = 1; UI_CFG.mm = 1; UI_CFG.btn = 1; UI_CFG.swap = false; UI_CFG.off = {};
+                cfgApply(); cfgSave();
+            });
+            let uiEdit = false, uiDrag = null;
+            function setUiEdit(on) {
+                uiEdit = on;
+                document.body.classList.toggle('editing', on);
+                document.getElementById('st-editbar').style.display = on ? 'flex' : 'none';
+                if (on) settingsEl.classList.remove('on');
+            }
+            document.getElementById('st-edit').addEventListener('click', function() {
+                if (!state.started) { document.getElementById('st-msg').textContent = 'Entra a jugar para poder mover los botones.'; return; }
+                setUiEdit(true);
+            });
+            document.getElementById('st-done').addEventListener('click', function() { setUiEdit(false); cfgSave(); settingsEl.classList.add('on'); });
+            document.addEventListener('pointerdown', function(e) {
+                if (!uiEdit) return;
+                const el = e.target.closest && e.target.closest('#joystick-zone, .act-btn');
+                if (!el) return;
+                e.preventDefault(); e.stopImmediatePropagation();
+                const o = UI_CFG.off[el.id] || { x: 0, y: 0 };
+                uiDrag = { id: el.id, el: el, sx: e.clientX, sy: e.clientY, ox: o.x, oy: o.y };
+            }, true);
+            document.addEventListener('pointermove', function(e) {
+                if (!uiDrag) return;
+                e.preventDefault();
+                UI_CFG.off[uiDrag.id] = { x: uiDrag.ox + (e.clientX - uiDrag.sx), y: uiDrag.oy + (e.clientY - uiDrag.sy) };
+                cfgApply();
+                const r = uiDrag.el.getBoundingClientRect(), o = UI_CFG.off[uiDrag.id];
+                let dx = 0, dy = 0;
+                if (r.left < 4) dx = 4 - r.left; else if (r.right > window.innerWidth - 4) dx = window.innerWidth - 4 - r.right;
+                if (r.top < 4) dy = 4 - r.top; else if (r.bottom > window.innerHeight - 4) dy = window.innerHeight - 4 - r.bottom;
+                if (dx || dy) { o.x += dx; o.y += dy; cfgApply(); }
+            }, true);
+            function endUiDrag() { if (uiDrag) { uiDrag = null; cfgSave(); } }
+            document.addEventListener('pointerup', endUiDrag, true);
+            document.addEventListener('pointercancel', endUiDrag, true);
+            cfgLoad(); cfgApply();
+
             let zoneTimer = 0, lastZoneSi = -1, lastZoneTxt = '', sunInit = false;
             const zoneEl = document.getElementById('zone-label');
             function worldTick(px, pz) {
@@ -7418,7 +7535,7 @@
                 });
                 canvas.addEventListener('pointermove', function(e) {
                     if (e.pointerId === camPointerId) {
-                        const sens = state.sniperScoped ? 0.0018 : 0.0065;
+                        const sens = (state.sniperScoped ? 0.0018 : 0.0065) * UI_CFG.cam;
                         state.cameraYaw -= (e.clientX - lastCamX) * sens;
                         state.cameraPitch = Math.max(-0.08, Math.min(0.68, state.cameraPitch + (e.clientY - lastCamY) * (sens * 0.7)));
                         state.camManualTimer = 2.0;
